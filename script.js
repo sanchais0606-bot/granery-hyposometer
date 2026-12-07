@@ -420,6 +420,32 @@
     say(`${station.altitude} M READING CAPTURED — RETURN TO THE MANIFOLD`);
     gameState.lastStation = null;
   }
+  function rupture(station) {
+    station.isBroken = true;
+    station.isHeating = false;
+    station.repairTimer = 6;
+    station.currentTemp = 22;
+    station.liquid = 0;
+    gameState.ruptured += 1;
+    gameState.player.fuel = Math.max(0, gameState.player.fuel - 14);
+    gameState.player.hull = Math.max(0, gameState.player.hull - 8);
+    burst(station.x, FLOOR_Y[station.tier] - 53, "#b9e8e8", 34, 185, 0.9, 4);
+    screenShake(12);
+    tone(220, 0.5, "sawtooth", 0.16, 50);
+    say("GLASS RUPTURE — AUTO-REPAIR IN 6 SECONDS", 2.8);
+    gameState.lastStation = null;
+  }
+  function updateStationRepairs(dt) {
+    gameState.stations.forEach((item) => {
+      if (!item.isBroken) return;
+      item.repairTimer = Math.max(0, item.repairTimer - dt);
+      if (item.repairTimer === 0) {
+        item.isBroken = false;
+        item.currentTemp = 22;
+        say("TUBE REPAIRED");
+      }
+    });
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
