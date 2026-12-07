@@ -801,6 +801,51 @@
     }
     ctx.globalAlpha = 1;
   }
+  function drawPrompt() {
+    const station = stationNearPlayer();
+    if (station && !station.isBroken) {
+      ctx.fillStyle = "rgba(8, 14, 16, .82)"; ctx.fillRect(337, 109, 286, 21);
+      ctx.fillStyle = COLORS.pale; ctx.textAlign = "center"; ctx.font = "9px 'DM Mono', monospace";
+      ctx.fillText(`${station.altitude}M STATION  ·  HOLD SPACE / E TO HEAT`, W / 2, 123);
+    }
+    if (gameState.player.tier === 0 && gameState.player.x > 396 && gameState.player.x < 564) {
+      ctx.fillStyle = "rgba(8, 14, 16, .74)"; ctx.fillRect(358, 520, 244, 18);
+      ctx.fillStyle = "#a5ddbd"; ctx.textAlign = "center"; ctx.font = "8px 'DM Mono', monospace";
+      ctx.fillText(gameState.player.carriedReadings.length ? "DOCKING — BANKING READINGS & REFILLING" : "DOCKED — FUEL / WATER / HULL REFILL", W / 2, 532);
+    }
+    if (gameState.messageTimer > 0) {
+      ctx.fillStyle = "rgba(6, 11, 13, .78)"; ctx.fillRect(252, 586, 456, 25);
+      ctx.fillStyle = COLORS.pale; ctx.textAlign = "center"; ctx.font = "9px 'DM Mono', monospace";
+      ctx.fillText(gameState.message, W / 2, 602, 438);
+    }
+  }
+  function panel(title, lines, prompt, accent = COLORS.brass) {
+    ctx.fillStyle = "rgba(5, 9, 11, .8)"; ctx.fillRect(0, 101, W, H - 101);
+    ctx.fillStyle = "rgba(14, 21, 24, .97)"; ctx.fillRect(193, 157, 574, 360);
+    ctx.strokeStyle = "#697773"; ctx.lineWidth = 1; ctx.strokeRect(193.5, 157.5, 573, 359);
+    ctx.fillStyle = accent; ctx.fillRect(193, 157, 574, 3);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#e7dec9"; ctx.font = "bold 25px 'Space Grotesk', sans-serif";
+    ctx.fillText(title, W / 2, 205);
+    ctx.fillStyle = "#9ba6a0"; ctx.font = "10px 'DM Mono', monospace";
+    lines.forEach((line, index) => ctx.fillText(line, W / 2, 247 + index * 23));
+    ctx.fillStyle = accent; ctx.font = "bold 11px 'DM Mono', monospace";
+    ctx.fillText(prompt, W / 2, 472);
+  }
+  function drawStart() {
+    panel("GRANARY HYPSOMETER", [
+      "G1175 FIELD CALIBRATION UNIT  /  TERMINAL 04",
+      "Climb the silos. Boil each barometer to its true elevation.",
+      "Release inside the green band, then return to the manifold.",
+      "CYAN  OPEN     AMBER  SLOW     RED  LOCKED",
+      "AUGERS CLOG. STEAM PURGE (Q / SHIFT) CLEARS THE WAY."
+    ], "PRESS ENTER TO IGNITE");
+    ctx.fillStyle = COLORS.cyan; ctx.fillRect(357, 387, 52, 4);
+    ctx.fillStyle = COLORS.amber; ctx.fillRect(454, 387, 52, 4);
+    ctx.fillStyle = COLORS.red; ctx.fillRect(551, 387, 52, 4);
+    ctx.fillStyle = "#8b9992"; ctx.font = "8px 'DM Mono', monospace";
+    ctx.fillText("MOVE  A / D  OR  LEFT / RIGHT     LIFT  W / S  OR  UP / DOWN", W / 2, 429);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
