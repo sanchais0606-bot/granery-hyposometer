@@ -577,6 +577,27 @@
     ctx.font = "8px 'DM Mono', monospace"; ctx.textAlign = "center"; ctx.fillStyle = gateColor;
     ctx.fillText(gameState.phase.frozen > 0 ? "PHASE HELD" : gameState.phase.name, 480, SHAFT.top + 4);
   }
+  function drawHopper(hopper) {
+    const y = FLOOR_Y[hopper.tier] - 15;
+    const shake = hopper.clog > 0.8 ? Math.sin(gameState.elapsed * 36) * 2 : 0;
+    ctx.save(); ctx.translate(hopper.x + shake, y);
+    ctx.fillStyle = "#4e5e5e"; ctx.fillRect(-28, -8, 56, 13);
+    ctx.fillStyle = "#172025"; ctx.fillRect(-24, -7, 48, 8);
+    ctx.save(); ctx.beginPath(); ctx.rect(-24, -8, 48, 10); ctx.clip();
+    ctx.translate(0, -3); ctx.rotate(hopper.rotation);
+    ctx.strokeStyle = "#b5a06f"; ctx.lineWidth = 3; ctx.beginPath();
+    for (let x = -26; x <= 27; x += 1) {
+      const yy = Math.sin(x * 0.32) * 5;
+      if (x === -26) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke(); ctx.restore();
+    ctx.fillStyle = hopper.clog > 0.8 ? COLORS.amber : "#82928a";
+    ctx.beginPath(); ctx.arc(0, -14, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "rgba(10, 16, 18, .8)"; ctx.fillRect(hopper.x - 24, y - 22, 48, 3);
+    ctx.fillStyle = hopper.clog > 0.8 ? COLORS.amber : "#d4ac64";
+    ctx.fillRect(hopper.x - 24, y - 22, 48 * clamp(hopper.clog, 0, 1), 3);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
