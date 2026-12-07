@@ -544,6 +544,11 @@
     }
     ctx.restore();
   }
+  function freezePhase() {
+    gameState.phase.frozen = 3.5;
+    gameState.phase.name = "CYAN";
+    gameState.phase.elapsed = 0;
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
