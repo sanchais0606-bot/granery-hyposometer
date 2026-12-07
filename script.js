@@ -510,6 +510,40 @@
       screenShake(3);
     }
   }
+  function updateBridgeGates(previousX) {
+    const player = gameState.player;
+    const bridgePhase = ({ CYAN: "RED", RED: "CYAN", AMBER: "AMBER" })[gameState.phase.name];
+    if (player.tier === 0 || bridgePhase !== "RED") return;
+    const gates = [
+      { min: SHAFT.left - 55, max: SHAFT.left - 27 },
+      { min: SHAFT.right + 27, max: SHAFT.right + 55 }
+    ];
+    for (const gate of gates) {
+      const crossing = previousX < gate.min && player.x + 16 >= gate.min ||
+        previousX > gate.max && player.x - 16 <= gate.max;
+      if (crossing) {
+        player.x = previousX < gate.min ? gate.min - 16 : gate.max + 16;
+        player.vx = -Math.sign(player.vx || 1) * 70;
+        player.pressure = Math.max(0, player.pressure - 12);
+        player.hull = Math.max(0, player.hull - 4);
+        burst((gate.min + gate.max) / 2, FLOOR_Y[player.tier] - 25, COLORS.red, 8, 70, 0.45, 2);
+        screenShake(5);
+        break;
+      }
+    }
+  }
+  function drawBridgeGates() {
+    const gateName = gameState.phase.name;
+    const bridgePhase = ({ CYAN: "RED", RED: "CYAN", AMBER: "AMBER" })[gateName];
+    const bridgeColor = bridgePhase === "CYAN" ? COLORS.cyan : bridgePhase === "AMBER" ? COLORS.amber : COLORS.red;
+    ctx.save(); ctx.shadowColor = bridgeColor; ctx.shadowBlur = 7; ctx.fillStyle = bridgeColor;
+    for (const tier of [1, 2, 3, 4]) {
+      const y = FLOOR_Y[tier] - 8;
+      ctx.fillRect(SHAFT.left - 55, y, 28, 2);
+      ctx.fillRect(SHAFT.right + 27, y, 28, 2);
+    }
+    ctx.restore();
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
