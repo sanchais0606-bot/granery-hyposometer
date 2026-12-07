@@ -338,6 +338,7 @@
     ctx.font = "7px 'DM Mono', monospace"; ctx.fillText(status, station.x, y - 93);
     if (station.isHeating && !station.isBroken) drawThermometer(station);
   }
+  const stationTarget = (altitude) => 100 - altitude * 0.04;
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
