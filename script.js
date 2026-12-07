@@ -719,6 +719,13 @@
     ctx.fillStyle = "#62706b"; ctx.fillText(`ALT ${String(gameState.peakAltitude).padStart(3, "0")}M   ·   TUBES ${gameState.ruptured}`, 938, 67);
     ctx.fillStyle = "#87958e"; ctx.fillText(`CARRIED ${gameState.player.carriedReadings.length}`, 938, 84);
   }
+  function advanceShiftIfReady() {
+    const thresholds = [2, 4, 5];
+    if (gameState.banked.size < thresholds[gameState.shifts - 1] || gameState.shifts >= 3) return;
+    gameState.shifts += 1;
+    say(`SHIFT ${gameState.shifts} — ${["", "HIGH PRESSURE", "GALE FORCE"][gameState.shifts - 1]}`);
+    tone(320, 0.45, "sawtooth", 0.12, 100);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
