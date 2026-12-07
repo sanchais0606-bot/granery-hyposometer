@@ -1,6 +1,6 @@
 # G1175: Granary Hypsometer
 
-A zero-dependency, keyboard-controlled canvas arcade game. Calibrate barometric tubes across five silo elevations, carry the readings back to the ground-floor manifold, and keep the survey cart intact through three escalating shifts.
+A zero-dependency, keyboard- and pointer-controlled canvas arcade game. Calibrate barometric tubes across five silo elevations, carry the readings back to the ground-floor manifold, and keep the survey cart intact through three escalating shifts.
 
 ## Run
 
@@ -8,9 +8,9 @@ Open `index.html` in a modern browser. No build step, package installation, or s
 
 ## Controls
 
-| Action | Keys |
+| Action | Input |
 | --- | --- |
-| Start / restart | `Enter` |
+| Start / restart | `Enter` or click the game canvas |
 | Drive along a catwalk | `A` / `D` or `Left` / `Right` arrows |
 | Ride the central lift | `W` / `S` or `Up` / `Down` arrows while in the shaft |
 | Heat a nearby tube | Hold `Space` or `E`; release in its green temperature band |

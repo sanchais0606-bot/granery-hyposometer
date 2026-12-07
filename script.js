@@ -294,16 +294,23 @@
   function stopHeating() {
     gameState.stations.forEach((station) => { station.isHeating = false; });
   }
+  function startGame() {
+    if (!["START", "WIN", "GAMEOVER"].includes(gameState.status)) return;
+    resetGame();
+    gameState.status = "PLAYING";
+    say("SHIFT 1 — MORNING FOG");
+  }
   function onKeyDown(event) {
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "ShiftLeft", "ShiftRight"].includes(event.code)) event.preventDefault();
     if (!input.down.has(event.code)) input.pressed.add(event.code);
     input.down.add(event.code);
     startAudio();
-    if (event.code === "Enter" && ["START", "WIN", "GAMEOVER"].includes(gameState.status)) {
-      resetGame();
-      gameState.status = "PLAYING";
-      say("SHIFT 1 — MORNING FOG");
-    }
+    if (event.code === "Enter") startGame();
+  }
+  function onCanvasPointerDown() {
+    canvas.focus();
+    startAudio();
+    startGame();
   }
   function onKeyUp(event) {
     input.down.delete(event.code);
@@ -839,7 +846,7 @@
       "Release inside the green band, then return to the manifold.",
       "CYAN  OPEN     AMBER  SLOW     RED  LOCKED",
       "AUGERS CLOG. STEAM PURGE (Q / SHIFT) CLEARS THE WAY."
-    ], "PRESS ENTER TO IGNITE");
+    ], "PRESS ENTER OR CLICK TO IGNITE");
     ctx.fillStyle = COLORS.cyan; ctx.fillRect(357, 387, 52, 4);
     ctx.fillStyle = COLORS.amber; ctx.fillRect(454, 387, 52, 4);
     ctx.fillStyle = COLORS.red; ctx.fillRect(551, 387, 52, 4);
@@ -855,7 +862,7 @@
       `PEAK ALTITUDE  ${String(gameState.peakAltitude).padStart(3, "0")} M`,
       `RUPTURED TUBES  ${gameState.ruptured}     ACCURACY  ${accuracy}%`,
       `FINAL SCORE  ${gameState.score}     SURVIVAL  ${Math.floor(gameState.elapsed)} SEC`
-    ], "PRESS ENTER TO RUN ANOTHER SHIFT", won ? COLORS.green : COLORS.red);
+    ], "PRESS ENTER OR CLICK TO RUN ANOTHER SHIFT", won ? COLORS.green : COLORS.red);
   }
   function render() {
     ctx.save();
@@ -888,7 +895,7 @@
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", () => { input.down.clear(); stopHeating(); gameState.lastStation = null; });
   canvas.tabIndex = 0;
-  canvas.addEventListener("pointerdown", () => canvas.focus());
+  canvas.addEventListener("pointerdown", onCanvasPointerDown);
 
   resetGame();
 
