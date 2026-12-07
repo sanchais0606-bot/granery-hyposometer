@@ -112,6 +112,62 @@
     input.released.clear();
     window.requestAnimationFrame(frame);
   }
+  function drawSilo(x, tier, side) {
+    const top = 117;
+    const bottom = FLOOR_Y[tier] + 8;
+    const width = 235;
+    const left = side === "left" ? x : x - width;
+    const metal = ctx.createLinearGradient(left, 0, left + width, 0);
+    metal.addColorStop(0, "#263238"); metal.addColorStop(0.18, "#46565a");
+    metal.addColorStop(0.52, "#29363a"); metal.addColorStop(0.88, "#526165");
+    metal.addColorStop(1, "#283439");
+    ctx.fillStyle = metal;
+    ctx.fillRect(left, top, width, bottom - top);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(left, top, width, bottom - top); ctx.clip();
+    for (let y = top + 5; y < bottom; y += 14) {
+      ctx.strokeStyle = "rgba(203, 212, 198, .13)";
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(left + width, y); ctx.stroke();
+      ctx.strokeStyle = "rgba(0, 0, 0, .35)";
+      ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, y + 3); ctx.lineTo(left + width, y + 3); ctx.stroke();
+    }
+    for (const rivetY of [top + 20, bottom - 20]) {
+      for (let rivetX = left + 14; rivetX < left + width; rivetX += 25) {
+        ctx.fillStyle = "#a19370"; ctx.beginPath(); ctx.arc(rivetX, rivetY, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#758589"; ctx.lineWidth = 3; ctx.strokeRect(left, top, width, bottom - top);
+    ctx.fillStyle = "#c9be9e"; ctx.font = "9px 'DM Mono', monospace"; ctx.textAlign = "center";
+    ctx.fillText(`SILO ${side === "left" ? "A" : "B"} · ${String(tier).padStart(2, "0")}`, left + width / 2, top + 18);
+  }
+  function drawArchitecture() {
+    FLOOR_Y.forEach((y, tier) => {
+      drawSilo(64, tier, "left");
+      drawSilo(896, tier, "right");
+      ctx.fillStyle = "#697679"; ctx.fillRect(66, y, 828, 11);
+      ctx.fillStyle = "#344247"; ctx.fillRect(66, y + 11, 828, 4);
+      ctx.fillStyle = "#b39b6c";
+      for (let x = 72; x < 890; x += 30) {
+        ctx.fillRect(x, y + 2, 13, 2);
+        ctx.fillStyle = "#263237"; ctx.fillRect(x + 16, y + 4, 8, 1);
+        ctx.fillStyle = "#b39b6c";
+      }
+      ctx.fillStyle = "#decea7"; ctx.font = "bold 11px 'DM Mono', monospace"; ctx.textAlign = "left";
+      ctx.fillText(`${String(tier * 50).padStart(3, "0")} M`, 14, y + 5);
+      ctx.strokeStyle = "rgba(208, 192, 154, .35)";
+      ctx.beginPath(); ctx.moveTo(48, y + 4); ctx.lineTo(62, y + 4); ctx.stroke();
+    });
+    ctx.fillStyle = "#1c282d";
+    ctx.fillRect(SHAFT.left, SHAFT.top, SHAFT.right - SHAFT.left, SHAFT.bottom - SHAFT.top);
+    ctx.strokeStyle = "#78878a"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(SHAFT.left, SHAFT.top); ctx.lineTo(SHAFT.left, SHAFT.bottom); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(SHAFT.right, SHAFT.top); ctx.lineTo(SHAFT.right, SHAFT.bottom); ctx.stroke();
+    for (let y = SHAFT.top + 10; y < SHAFT.bottom; y += 31) {
+      ctx.strokeStyle = "rgba(147, 168, 161, .27)";
+      ctx.beginPath(); ctx.moveTo(SHAFT.left + 4, y); ctx.lineTo(SHAFT.right - 4, y + 12); ctx.stroke();
+    }
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
