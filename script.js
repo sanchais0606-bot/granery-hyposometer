@@ -488,6 +488,18 @@
       time -= duration;
     }
   }
+  function drawShaftGates() {
+    const gateName = gameState.phase.name;
+    const gateColor = gateName === "CYAN" ? COLORS.cyan : gateName === "AMBER" ? COLORS.amber : COLORS.red;
+    ctx.save(); ctx.shadowColor = gateColor; ctx.shadowBlur = gateName === "CYAN" ? 17 : 10; ctx.fillStyle = gateColor;
+    for (let tier = 0; tier < FLOOR_COUNT - 1; tier += 1) {
+      const y = (FLOOR_Y[tier] + FLOOR_Y[tier + 1]) / 2;
+      ctx.globalAlpha = gateName === "AMBER" ? 0.58 + Math.sin(gameState.elapsed * 9) * 0.3 : 0.72;
+      ctx.fillRect(SHAFT.left + 3, y - 2, SHAFT.right - SHAFT.left - 6, 4);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
