@@ -500,6 +500,16 @@
     }
     ctx.restore();
   }
+  function collideShaftGate(dt) {
+    const player = gameState.player;
+    player.vx += (player.x < 480 ? -1 : 1) * 35 * dt;
+    player.pressure = Math.max(0, player.pressure - 10 * dt);
+    player.hull = Math.max(0, player.hull - 5 * dt);
+    if (Math.random() < dt * 6) {
+      burst(player.x, FLOOR_Y[player.tier] - 35, COLORS.red, 2, 45, 0.4, 2);
+      screenShake(3);
+    }
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
