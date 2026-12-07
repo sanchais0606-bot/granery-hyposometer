@@ -309,6 +309,35 @@
     input.down.delete(event.code);
     input.released.add(event.code);
   }
+  const stationLayout = [
+    { tier: 0, x: 254 }, { tier: 1, x: 695 }, { tier: 2, x: 262 },
+    { tier: 3, x: 695 }, { tier: 4, x: 265 }
+  ];
+  function stationNearPlayer() {
+    return gameState.stations.find((station) => station.tier === gameState.player.tier &&
+      Math.abs(station.x - gameState.player.x) < 49 && !station.isCalibrated && !station.isBroken);
+  }
+  function drawStation(station) {
+    const y = FLOOR_Y[station.tier];
+    const color = station.isCalibrated ? COLORS.green : station.isBroken ? COLORS.red : COLORS.cyan;
+    ctx.fillStyle = "#738184"; ctx.fillRect(station.x - 17, y - 6, 34, 7);
+    ctx.fillStyle = "#344449"; ctx.fillRect(station.x - 10, y - 61, 20, 54);
+    ctx.fillStyle = "rgba(141, 215, 218, .12)"; ctx.fillRect(station.x - 6, y - 57, 12, 46);
+    const liquidHeight = clamp(station.liquid, 0, 1) * 42;
+    const liquid = ctx.createLinearGradient(0, y - 12 - liquidHeight, 0, y - 12);
+    liquid.addColorStop(0, "rgba(95, 234, 237, .9)"); liquid.addColorStop(1, "rgba(29, 122, 145, .72)");
+    ctx.fillStyle = liquid; ctx.fillRect(station.x - 5, y - 12 - liquidHeight, 10, liquidHeight);
+    ctx.strokeStyle = "#9bb6b4"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(station.x - 8, y - 61, 16, 54, 7); ctx.stroke();
+    ctx.fillStyle = "#b3a274"; ctx.fillRect(station.x - 14, y - 68, 28, 5);
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(station.x, y - 73, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#d0d5c7"; ctx.font = "8px 'DM Mono', monospace"; ctx.textAlign = "center";
+    ctx.fillText(`${station.altitude}M`, station.x, y - 82);
+    const status = station.isCalibrated ? "LOCKED" : station.isBroken ? `REPAIR ${station.repairTimer.toFixed(1)}` : station.isHeating ? "HEATING" : "UNCAL";
+    ctx.fillStyle = station.isBroken ? COLORS.red : station.isCalibrated ? COLORS.green : COLORS.muted;
+    ctx.font = "7px 'DM Mono', monospace"; ctx.fillText(status, station.x, y - 93);
+    if (station.isHeating && !station.isBroken) drawThermometer(station);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
