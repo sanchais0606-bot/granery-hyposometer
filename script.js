@@ -446,6 +446,22 @@
       }
     });
   }
+  function bankReadings() {
+    const player = gameState.player;
+    if (player.tier !== 0 || player.x < 400 || player.x > 560 || player.carriedReadings.length === 0) return;
+    const batch = player.carriedReadings.splice(0);
+    const multiplier = Math.min(3, 1 + Math.floor((batch.length - 1) / 2));
+    const fresh = batch.filter((reading) => !gameState.banked.has(reading.tier));
+    fresh.forEach((reading) => gameState.banked.add(reading.tier));
+    const payout = fresh.reduce((total, reading) => total + 250 + reading.altitude * 5, 0) * multiplier;
+    gameState.score += payout;
+    tone(560, 0.16, "triangle", 0.2, 840);
+    tone(880, 0.28, "sine", 0.18, 1100);
+    burst(480, FLOOR_Y[0] - 28, COLORS.green, 20, 85, 0.9, 3);
+    say(`MANIFOLD BANKED ${fresh.length} READING${fresh.length === 1 ? "" : "S"} x${multiplier} — +${payout}`);
+    advanceShiftIfReady();
+    if (gameState.banked.size === FLOOR_COUNT) gameState.status = "WIN";
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
