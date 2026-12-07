@@ -679,6 +679,46 @@
     screenShake(2);
     tone(320, 0.2, "sawtooth", 0.12, 100);
   }
+  function drawBar(x, y, width, value, color, label) {
+    ctx.fillStyle = "rgba(7, 12, 14, .88)"; ctx.fillRect(x, y, width, 18);
+    ctx.fillStyle = "#39464a"; ctx.fillRect(x + 1, y + 1, width - 2, 5);
+    ctx.fillStyle = color; ctx.fillRect(x + 1, y + 1, (width - 2) * clamp(value / 100, 0, 1), 5);
+    ctx.fillStyle = "#d8dbce"; ctx.font = "8px 'DM Mono', monospace"; ctx.textAlign = "left";
+    ctx.fillText(`${label} ${Math.ceil(value)}%`, x + 4, y + 15);
+  }
+  function drawHud() {
+    ctx.fillStyle = "rgba(10, 15, 18, .94)"; ctx.fillRect(0, 0, W, 101);
+    ctx.strokeStyle = "#4a5656"; ctx.beginPath(); ctx.moveTo(0, 100); ctx.lineTo(W, 100); ctx.stroke();
+    ctx.fillStyle = "#e5ddc8"; ctx.textAlign = "left"; ctx.font = "bold 12px 'DM Mono', monospace";
+    ctx.fillText("G1175  /  GRANARY HYPSOMETER", 20, 21);
+    ctx.fillStyle = "#85928b"; ctx.font = "8px 'DM Mono', monospace";
+    ctx.fillText(`SHIFT ${gameState.shifts}  ·  ${["MORNING FOG", "HIGH PRESSURE", "GALE FORCE"][gameState.shifts - 1]}`, 20, 37);
+    drawBar(20, 45, 154, gameState.player.fuel, "#d3ac69", "FUEL");
+    drawBar(20, 68, 154, gameState.player.water, "#63bdc3", "WATER");
+    ctx.fillStyle = "#d4d7ca"; ctx.font = "9px 'DM Mono', monospace";
+    ctx.fillText(`TIERS ${gameState.banked.size} / ${FLOOR_COUNT}`, 374, 25);
+    ctx.fillStyle = "#788781"; ctx.fillText("HULL", 374, 47);
+    ctx.fillStyle = "#263236"; ctx.fillRect(412, 39, 104, 8);
+    ctx.fillStyle = gameState.player.hull > 40 ? "#88bd8d" : "#ff596b";
+    ctx.fillRect(413, 40, 102 * gameState.player.hull / 100, 6);
+    ctx.fillStyle = "#87958e"; ctx.fillText("PRESS", 202, 83);
+    ctx.fillStyle = "#263236"; ctx.fillRect(240, 76, 104, 7);
+    ctx.fillStyle = gameState.player.pressure > 25 ? "#8abeb8" : "#ff9f59";
+    ctx.fillRect(241, 77, 102 * gameState.player.pressure / 100, 5);
+    ctx.fillStyle = "#87958e"; ctx.fillText("SCORE", 374, 70);
+    ctx.fillStyle = "#e8d09a"; ctx.font = "bold 15px 'DM Mono', monospace";
+    ctx.fillText(String(gameState.score).padStart(6, "0"), 374, 88);
+    const phaseColor = gameState.phase.name === "CYAN" ? COLORS.cyan : gameState.phase.name === "AMBER" ? COLORS.amber : COLORS.red;
+    const remaining = { CYAN: 5, AMBER: 2, RED: 4 }[gameState.phase.name] * (1 - gameState.phase.progress);
+    ctx.fillStyle = phaseColor; ctx.textAlign = "right"; ctx.font = "bold 10px 'DM Mono', monospace";
+    ctx.fillText(`${gameState.phase.frozen > 0 ? "PHASE HELD" : gameState.phase.name}  ${gameState.phase.frozen > 0 ? gameState.phase.frozen.toFixed(1) : remaining.toFixed(1)}s`, 938, 21);
+    ctx.fillStyle = "#344044"; ctx.fillRect(759, 29, 179, 4);
+    ctx.fillStyle = phaseColor; ctx.fillRect(759, 29, 179 * (gameState.phase.frozen > 0 ? gameState.phase.frozen / 3.5 : gameState.phase.progress), 4);
+    const label = gameState.phase.name === "CYAN" ? "SAFE / LIFT OPEN" : gameState.phase.name === "AMBER" ? "WARNING / SLOW LIFT" : "LOCKED / IMPACT";
+    ctx.fillStyle = "#9ba6a0"; ctx.font = "8px 'DM Mono', monospace"; ctx.fillText(label, 938, 45);
+    ctx.fillStyle = "#62706b"; ctx.fillText(`ALT ${String(gameState.peakAltitude).padStart(3, "0")}M   ·   TUBES ${gameState.ruptured}`, 938, 67);
+    ctx.fillStyle = "#87958e"; ctx.fillText(`CARRIED ${gameState.player.carriedReadings.length}`, 938, 84);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
