@@ -615,6 +615,21 @@
       if (hopper.clog >= 1) ejectClumps(hopper);
     }
   }
+  function ejectClumps(hopper) {
+    const count = 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < count; i += 1) {
+      const direction = gameState.player.x < hopper.x ? -1 : 1;
+      gameState.clumps.push({
+        x: hopper.x, y: FLOOR_Y[hopper.tier] - 25,
+        vx: direction * rand(95, 175), vy: rand(-210, -155), radius: rand(5, 8),
+        tier: hopper.tier, life: 3.5
+      });
+    }
+    burst(hopper.x, FLOOR_Y[hopper.tier] - 22, "#dcb771", 16, 70, 0.8, 4);
+    screenShake(4);
+    tone(100, 0.32, "triangle", 0.22, 48);
+    hopper.clog = rand(0.03, 0.12);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
