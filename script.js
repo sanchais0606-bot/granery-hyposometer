@@ -726,6 +726,33 @@
     say(`SHIFT ${gameState.shifts} — ${["", "HIGH PRESSURE", "GALE FORCE"][gameState.shifts - 1]}`);
     tone(320, 0.45, "sawtooth", 0.12, 100);
   }
+  const audio = { context: null, master: null };
+  function startAudio() {
+    if (audio.context) {
+      if (audio.context.state === "suspended") audio.context.resume();
+      return;
+    }
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    audio.context = new AudioContext();
+    audio.master = audio.context.createGain();
+    audio.master.gain.value = 0.16;
+    audio.master.connect(audio.context.destination);
+  }
+  function tone(frequency, duration, type = "sine", volume = 0.25, endFrequency = frequency) {
+    if (!audio.context) return;
+    const oscillator = audio.context.createOscillator();
+    const gain = audio.context.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, audio.context.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), audio.context.currentTime + duration);
+    gain.gain.setValueAtTime(volume, audio.context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audio.context.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(audio.master);
+    oscillator.start();
+    oscillator.stop(audio.context.currentTime + duration);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
