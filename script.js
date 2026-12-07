@@ -549,6 +549,34 @@
     gameState.phase.name = "CYAN";
     gameState.phase.elapsed = 0;
   }
+  function drawBackground() {
+    const phaseColor = ({ CYAN: "0, 240, 255", AMBER: "255, 170, 0", RED: "255, 42, 85" })[gameState.phase.name];
+    const gradient = ctx.createLinearGradient(0, 100, 0, H);
+    gradient.addColorStop(0, "#19252b");
+    gradient.addColorStop(1, "#10171b");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgba(${phaseColor}, ${gameState.phase.name === "RED" ? 0.11 : 0.045})`;
+    ctx.fillRect(SHAFT.left, 110, SHAFT.right - SHAFT.left, 465);
+    for (let x = 26; x < W; x += 48) {
+      ctx.strokeStyle = "rgba(196, 211, 200, 0.028)";
+      ctx.beginPath(); ctx.moveTo(x, 105); ctx.lineTo(x, H); ctx.stroke();
+    }
+    const vignette = ctx.createRadialGradient(W / 2, H / 2, 180, W / 2, H / 2, 570);
+    vignette.addColorStop(0, "transparent"); vignette.addColorStop(1, "rgba(0,0,0,.4)");
+    ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+  }
+  function drawPhaseMetronome() {
+    const gateName = gameState.phase.name;
+    const gateColor = gateName === "CYAN" ? COLORS.cyan : gateName === "AMBER" ? COLORS.amber : COLORS.red;
+    const metronomeY = lerp(SHAFT.top + 18, SHAFT.bottom - 20, gameState.phase.progress);
+    ctx.fillStyle = gateColor; ctx.fillRect(SHAFT.left + 10, metronomeY, SHAFT.right - SHAFT.left - 20, 2);
+    ctx.fillStyle = "rgba(20, 27, 30, .88)";
+    ctx.fillRect(SHAFT.left + 7, SHAFT.top + 9, SHAFT.right - SHAFT.left - 14, 6);
+    ctx.fillStyle = gateColor; ctx.fillRect(SHAFT.left + 7, SHAFT.top + 9, (SHAFT.right - SHAFT.left - 14) * (1 - gameState.phase.progress), 6);
+    ctx.font = "8px 'DM Mono', monospace"; ctx.textAlign = "center"; ctx.fillStyle = gateColor;
+    ctx.fillText(gameState.phase.frozen > 0 ? "PHASE HELD" : gameState.phase.name, 480, SHAFT.top + 4);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
