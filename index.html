@@ -1,1 +1,32 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a20">
+  <meta name="description" content="Calibrate the five elevations of a storm-battered grain terminal in this industrial arcade game.">
+  <title>G1175: Granary Hypsometer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="cabinet">
+    <header class="masthead">
+      <a class="wordmark" href="./" aria-label="G1175 Granary Hypsometer home">
+        <span class="wordmark__seal" aria-hidden="true">G</span>
+        <span><strong>G1175</strong><small>FIELD INSTRUMENTS DIVISION</small></span>
+      </a>
+      <p class="masthead__edition">GRANARY HYPSOMETER <span>·</span> TERMINAL 04</p>
+      <span class="live-status"><i aria-hidden="true"></i> SYSTEM LIVE</span>
+    </header>
+    <section class="game-frame" aria-label="Granary Hypsometer game">
+      <canvas id="game" width="960" height="640" aria-label="Game world. Press Enter to start." role="img"></canvas>
+      <p class="visually-hidden" id="game-status" aria-live="polite">Ready. Press Enter to start.</p>
+    </section>
+    <footer class="footer">
+      <p>CALIBRATE · BANK · SURVIVE</p>
+      <p>FIELD MANUAL <a href="README.md">G1175 / REV. 03</a></p>
+    </footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

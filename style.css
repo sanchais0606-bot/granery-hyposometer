@@ -1,1 +1,51 @@
+:root {
+  color-scheme: dark;
+  font-family: "DM Mono", "Courier New", monospace;
+  background: #0b1115;
+  color: #d7dfdc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
 
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 36px);
+  background:
+    radial-gradient(ellipse at 50% 46%, rgb(39 54 57 / 28%), transparent 58%),
+    repeating-linear-gradient(0deg, transparent 0 39px, rgb(142 165 159 / 3%) 40px),
+    #0b1115;
+}
+
+.cabinet { width: min(100%, 1120px); }
+.masthead, .footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.masthead { min-height: 58px; margin-bottom: 12px; }
+.wordmark { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.wordmark__seal { display: grid; width: 35px; height: 35px; place-items: center; border: 1px solid #d5b77b; color: #e2c88f; font: 700 19px "Space Grotesk", sans-serif; }
+.wordmark strong, .wordmark small { display: block; }
+.wordmark strong { font: 700 15px "Space Grotesk", sans-serif; letter-spacing: .13em; }
+.wordmark small { margin-top: 3px; color: #71817e; font-size: 8px; letter-spacing: .12em; }
+.masthead__edition, .live-status, .footer { color: #83928e; font-size: 9px; letter-spacing: .13em; }
+.masthead__edition span { color: #d5b77b; }
+.live-status { display: flex; align-items: center; gap: 7px; }
+.live-status i { width: 6px; height: 6px; border-radius: 50%; background: #78ba9c; box-shadow: 0 0 9px #78ba9c; }
+.game-frame { overflow: hidden; border: 1px solid #344347; background: #111a20; box-shadow: 0 18px 70px rgb(0 0 0 / 42%), 0 0 0 5px rgb(255 255 255 / 1%); }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; background: #172126; }
+.footer { padding: 12px 2px 0; }
+.footer p { margin: 0; }
+.footer a { color: #d5b77b; text-decoration: none; }
+.footer a:hover { color: #f0d7a1; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); border: 0; }
+
+@media (max-width: 620px) {
+  body { padding: 10px; }
+  .masthead { min-height: 44px; margin-bottom: 8px; }
+  .masthead__edition { display: none; }
+  .wordmark__seal { width: 30px; height: 30px; }
+  .footer { font-size: 8px; }
+}
