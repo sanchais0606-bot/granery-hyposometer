@@ -168,6 +168,66 @@
       ctx.beginPath(); ctx.moveTo(SHAFT.left + 4, y); ctx.lineTo(SHAFT.right - 4, y + 12); ctx.stroke();
     }
   }
+  const isDown = (...keys) => keys.some((key) => input.down.has(key));
+  const inShaft = (x = gameState.player.x) => x >= SHAFT.left + 5 && x <= SHAFT.right - 5;
+  function updateHorizontalMovement(dt) {
+    const player = gameState.player;
+    if (player.stun <= 0) {
+      const direction = (isDown("ArrowRight", "KeyD") ? 1 : 0) - (isDown("ArrowLeft", "KeyA") ? 1 : 0);
+      player.vx += direction * 660 * dt;
+    }
+    player.vx *= Math.pow(player.stun > 0 ? 0.82 : 0.80, dt * 60);
+    player.vx = clamp(player.vx, -230, 230);
+    const previousX = player.x;
+    player.x = clamp(player.x + player.vx * dt, 79, 881);
+    updateBridgeGates(previousX);
+    player.wheel += player.vx * dt / 11;
+  }
+  function updateElevator(dt) {
+    const player = gameState.player;
+    if (!inShaft()) {
+      player.liftTimer = 0;
+      return;
+    }
+    const direction = (isDown("ArrowUp", "KeyW") ? 1 : 0) - (isDown("ArrowDown", "KeyS") ? 1 : 0);
+    const phaseName = gameState.phase.name;
+    if (phaseName === "RED" && direction !== 0) {
+      collideShaftGate(dt);
+      return;
+    }
+    if (direction === 0) {
+      player.liftTimer = 0;
+      return;
+    }
+    const liftSpeed = phaseName === "AMBER" ? 0.6 : 1;
+    if (player.liftDirection !== direction) {
+      player.liftDirection = direction;
+      player.liftTimer = 0.12;
+    }
+    player.liftTimer -= dt * liftSpeed;
+    if (player.liftTimer <= 0) {
+      const nextTier = clamp(player.tier + direction, 0, FLOOR_COUNT - 1);
+      if (nextTier !== player.tier) {
+        player.tier = nextTier;
+        gameState.peakAltitude = Math.max(gameState.peakAltitude, nextTier * 50);
+        tone(160, 0.12, "triangle", 0.08, 240);
+      }
+      player.liftTimer = 0.16;
+    }
+  }
+  function updatePlayer(dt) {
+    const player = gameState.player;
+    player.invulnerable = Math.max(0, player.invulnerable - dt);
+    player.stun = Math.max(0, player.stun - dt);
+    player.purgeCooldown = Math.max(0, player.purgeCooldown - dt);
+    player.pressure = clamp(player.pressure + (player.isHeating ? -dt * 4 : dt * 2), 0, 100);
+    updateHorizontalMovement(dt);
+    updateElevator(dt);
+    if (justPressed("KeyQ", "ShiftLeft", "ShiftRight")) purgeSteam();
+    updateBoiling(dt);
+    updateDock(dt);
+    if (player.hull <= 0 || (player.fuel <= 0 && player.water <= 0)) gameState.status = "GAMEOVER";
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
