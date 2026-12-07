@@ -380,6 +380,30 @@
     }
     updateStationRepairs(dt);
   }
+  function drawThermometer(station) {
+    const x = station.x + 22;
+    const top = FLOOR_Y[station.tier] - 70;
+    const bottom = FLOOR_Y[station.tier] - 11;
+    const height = bottom - top;
+    const yFor = (temp) => bottom - clamp((temp - 20) / 86, 0, 1) * height;
+    ctx.fillStyle = "rgba(7, 13, 15, .92)"; ctx.fillRect(x, top, 37, height);
+    const targetTop = yFor(station.targetTemp + 1.5);
+    const targetBottom = yFor(station.targetTemp - 1.5);
+    ctx.fillStyle = "rgba(90, 225, 133, .45)";
+    ctx.fillRect(x + 3, targetTop, 31, targetBottom - targetTop);
+    ctx.strokeStyle = "rgba(151, 221, 163, .9)"; ctx.strokeRect(x + 3, targetTop, 31, targetBottom - targetTop);
+    ctx.fillStyle = "#c7d5cb"; ctx.font = "7px 'DM Mono', monospace"; ctx.textAlign = "left";
+    for (let temp = 30; temp <= 100; temp += 20) {
+      const markY = yFor(temp);
+      ctx.fillStyle = "#52625f"; ctx.fillRect(x + 3, markY, 5, 1);
+      ctx.fillStyle = "#bcc7bf"; ctx.fillText(`${temp}`, x + 9, markY + 2);
+    }
+    const currentY = yFor(station.currentTemp);
+    ctx.strokeStyle = station.currentTemp > station.targetTemp + 2 ? COLORS.red : "#fff3c7";
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 2, currentY); ctx.lineTo(x + 34, currentY); ctx.stroke();
+    ctx.fillStyle = "#e3e1d3"; ctx.textAlign = "center"; ctx.fillText(`${station.currentTemp.toFixed(1)} C`, x + 18, top - 4);
+    ctx.fillStyle = COLORS.green; ctx.fillText(`${station.targetTemp.toFixed(0)} C TARGET`, x + 18, bottom + 10);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
