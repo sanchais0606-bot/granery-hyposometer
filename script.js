@@ -846,12 +846,53 @@
     ctx.fillStyle = "#8b9992"; ctx.font = "8px 'DM Mono', monospace";
     ctx.fillText("MOVE  A / D  OR  LEFT / RIGHT     LIFT  W / S  OR  UP / DOWN", W / 2, 429);
   }
-
-  function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
+  function drawEnd() {
+    const won = gameState.status === "WIN";
+    const accuracy = gameState.calibrations === 0 ? 0 : Math.round(100 * gameState.banked.size / gameState.calibrations);
+    panel(won ? "SHIFT COMPLETE" : "BOILER FAILURE", [
+      won ? "All five elevation readings are sealed in the manifold." : "The survey cart can no longer maintain boiler pressure.",
+      `TIERS CALIBRATED  ${gameState.banked.size} / ${FLOOR_COUNT}`,
+      `PEAK ALTITUDE  ${String(gameState.peakAltitude).padStart(3, "0")} M`,
+      `RUPTURED TUBES  ${gameState.ruptured}     ACCURACY  ${accuracy}%`,
+      `FINAL SCORE  ${gameState.score}     SURVIVAL  ${Math.floor(gameState.elapsed)} SEC`
+    ], "PRESS ENTER TO RUN ANOTHER SHIFT", won ? COLORS.green : COLORS.red);
+  }
+  function render() {
+    ctx.save();
+    if (gameState.shake > 0) {
+      const intensity = gameState.shakePower * (gameState.shake / 0.24);
+      ctx.translate(rand(-intensity, intensity), rand(-intensity, intensity));
+    }
+    drawBackground();
+    drawArchitecture();
+    drawDock();
+    gameState.hoppers.forEach(drawHopper);
+    gameState.stations.forEach(drawStation);
+    drawShaftGates();
+    drawBridgeGates();
+    drawPhaseMetronome();
+    drawEffects();
+    drawPlayer();
+    ctx.restore();
+    drawHud();
+    drawPrompt();
+    if (gameState.status === "START") drawStart();
+    if (gameState.status === "WIN" || gameState.status === "GAMEOVER") drawEnd();
+  }
 
   let previousTime = 0;
   let accumulator = 0;
   const fixedStep = 1 / 60;
 
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", () => { input.down.clear(); stopHeating(); gameState.lastStation = null; });
+  canvas.tabIndex = 0;
+  canvas.addEventListener("pointerdown", () => canvas.focus());
+
+  resetGame();
+
+  resetGame();
   window.requestAnimationFrame(frame);
+  window.G1175 = { gameState, resetGame, screenShake };
 })();
