@@ -598,6 +598,23 @@
     ctx.fillStyle = hopper.clog > 0.8 ? COLORS.amber : "#d4ac64";
     ctx.fillRect(hopper.x - 24, y - 22, 48 * clamp(hopper.clog, 0, 1), 3);
   }
+  function makeDust(x, y) {
+    gameState.dust.push({
+      x, y, radius: rand(2, 5), life: rand(0.45, 1.1), maxLife: 1.1,
+      vx: rand(-16, 16), vy: rand(-24, -4)
+    });
+  }
+  function updateHoppers(dt) {
+    const shiftMultiplier = 1 + (gameState.shifts - 1) * 0.42;
+    for (const hopper of gameState.hoppers) {
+      hopper.rotation += dt * (1.3 + hopper.clog * 0.4);
+      hopper.clog += dt * (0.055 + hopper.tier * 0.007) * shiftMultiplier;
+      if (hopper.clog >= 0.8 && Math.random() < dt * 2.3) {
+        makeDust(hopper.x + rand(-10, 10), FLOOR_Y[hopper.tier] - 23);
+      }
+      if (hopper.clog >= 1) ejectClumps(hopper);
+    }
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
