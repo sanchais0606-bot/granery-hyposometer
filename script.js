@@ -630,6 +630,38 @@
     tone(100, 0.32, "triangle", 0.22, 48);
     hopper.clog = rand(0.03, 0.12);
   }
+  function collideAabbCircle(circle, box) {
+    const closestX = clamp(circle.x, box.x, box.x + box.w);
+    const closestY = clamp(circle.y, box.y, box.y + box.h);
+    const dx = circle.x - closestX;
+    const dy = circle.y - closestY;
+    return dx * dx + dy * dy < circle.radius * circle.radius;
+  }
+  function updateClumps(dt) {
+    for (let i = gameState.clumps.length - 1; i >= 0; i -= 1) {
+      const clump = gameState.clumps[i];
+      clump.life -= dt;
+      clump.vy += 420 * dt;
+      clump.x += clump.vx * dt;
+      clump.y += clump.vy * dt;
+      const playerY = FLOOR_Y[gameState.player.tier] - 15;
+      if (clump.tier === gameState.player.tier && collideAabbCircle(clump, { x: gameState.player.x - 16, y: playerY - 16, w: 32, h: 31 })) {
+        if (gameState.player.invulnerable <= 0) {
+          gameState.player.vx += Math.sign(gameState.player.x - clump.x || 1) * 150;
+          gameState.player.water = Math.max(0, gameState.player.water - 12);
+          gameState.player.stun = 1;
+          gameState.player.invulnerable = 0.9;
+          gameState.player.hull = Math.max(0, gameState.player.hull - 6);
+          burst(clump.x, clump.y, "#e0bd79", 12, 70, 0.55, 3);
+          screenShake(5);
+          say("GRAIN IMPACT — IGNITION STUNNED", 1.4);
+        }
+        gameState.clumps.splice(i, 1);
+      } else if (clump.life <= 0 || clump.x < 30 || clump.x > 930 || clump.y > H) {
+        gameState.clumps.splice(i, 1);
+      }
+    }
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
