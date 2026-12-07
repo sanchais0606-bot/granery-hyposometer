@@ -404,6 +404,22 @@
     ctx.fillStyle = "#e3e1d3"; ctx.textAlign = "center"; ctx.fillText(`${station.currentTemp.toFixed(1)} C`, x + 18, top - 4);
     ctx.fillStyle = COLORS.green; ctx.fillText(`${station.targetTemp.toFixed(0)} C TARGET`, x + 18, bottom + 10);
   }
+  function calibrate(station) {
+    station.isCalibrated = true;
+    station.isHeating = false;
+    station.currentTemp = station.targetTemp;
+    station.liquid = 0.95;
+    gameState.player.carriedReadings.push({ tier: station.tier, altitude: station.altitude, temp: station.currentTemp });
+    gameState.calibrations += 1;
+    gameState.score += 100 + station.altitude * 2;
+    freezePhase();
+    burst(station.x, FLOOR_Y[station.tier] - 50, "#e5ddc8", 24, 125, 1.2, 4);
+    burst(station.x, FLOOR_Y[station.tier] - 50, COLORS.cyan, 12, 100, 1, 3);
+    screenShake(2);
+    tone(740, 0.36, "sine", 0.22, 1110);
+    say(`${station.altitude} M READING CAPTURED — RETURN TO THE MANIFOLD`);
+    gameState.lastStation = null;
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
