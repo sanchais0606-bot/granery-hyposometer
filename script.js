@@ -462,6 +462,32 @@
     advanceShiftIfReady();
     if (gameState.banked.size === FLOOR_COUNT) gameState.status = "WIN";
   }
+  const phaseDurations = { CYAN: 5, AMBER: 2, RED: 4 };
+  function updatePhase(dt) {
+    const phase = gameState.phase;
+    if (phase.frozen > 0) {
+      phase.frozen = Math.max(0, phase.frozen - dt);
+      phase.name = "CYAN";
+      phase.elapsed = 0;
+      phase.progress = 0;
+      return;
+    }
+    phase.elapsed += dt * (1 + (gameState.shifts - 1) * 0.1);
+    const sequence = ["CYAN", "AMBER", "RED"];
+    let cycleTime = 0;
+    sequence.forEach((name) => { cycleTime += { CYAN: 5, AMBER: 2, RED: 4 }[name]; });
+    let time = phase.elapsed % cycleTime;
+    for (const name of sequence) {
+      const duration = { CYAN: 5, AMBER: 2, RED: 4 }[name];
+      if (time < duration) {
+        if (phase.name !== name) tone(name === "RED" ? 180 : name === "AMBER" ? 420 : 660, 0.16, "triangle", 0.09);
+        phase.name = name;
+        phase.progress = time / duration;
+        break;
+      }
+      time -= duration;
+    }
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
