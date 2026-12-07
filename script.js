@@ -289,6 +289,26 @@
     ctx.fillStyle = "#f4d45a"; ctx.beginPath(); ctx.ellipse(x, y + 9, 2, 3, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
+  const justPressed = (...keys) => keys.some((key) => input.pressed.has(key));
+  const justReleased = (...keys) => keys.some((key) => input.released.has(key));
+  function stopHeating() {
+    gameState.stations.forEach((station) => { station.isHeating = false; });
+  }
+  function onKeyDown(event) {
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "ShiftLeft", "ShiftRight"].includes(event.code)) event.preventDefault();
+    if (!input.down.has(event.code)) input.pressed.add(event.code);
+    input.down.add(event.code);
+    startAudio();
+    if (event.code === "Enter" && ["START", "WIN", "GAMEOVER"].includes(gameState.status)) {
+      resetGame();
+      gameState.status = "PLAYING";
+      say("SHIFT 1 — MORNING FOG");
+    }
+  }
+  function onKeyUp(event) {
+    input.down.delete(event.code);
+    input.released.add(event.code);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
