@@ -753,6 +753,54 @@
     oscillator.start();
     oscillator.stop(audio.context.currentTime + duration);
   }
+  function burst(x, y, color, count = 12, speed = 80, life = 0.8, size = 3) {
+    for (let i = 0; i < count; i += 1) {
+      const angle = rand(-Math.PI, Math.PI);
+      const velocity = rand(speed * 0.25, speed);
+      gameState.particles.push({
+        x, y, vx: Math.cos(angle) * velocity, vy: Math.sin(angle) * velocity,
+        color, life: rand(life * 0.55, life), maxLife: life, size: rand(size * 0.45, size)
+      });
+    }
+  }
+  function updateEffects(dt) {
+    for (let i = gameState.particles.length - 1; i >= 0; i -= 1) {
+      const particle = gameState.particles[i];
+      particle.life -= dt;
+      particle.x += particle.vx * dt;
+      particle.y += particle.vy * dt;
+      particle.vx *= Math.pow(0.88, dt * 60);
+      particle.vy = particle.vy * Math.pow(0.97, dt * 60) + 35 * dt;
+      if (particle.life <= 0) gameState.particles.splice(i, 1);
+    }
+    for (let i = gameState.dust.length - 1; i >= 0; i -= 1) {
+      const cloud = gameState.dust[i];
+      cloud.life -= dt;
+      cloud.x += cloud.vx * dt;
+      cloud.y += cloud.vy * dt;
+      cloud.radius += dt * 4;
+      if (cloud.life <= 0) gameState.dust.splice(i, 1);
+    }
+    gameState.shake = Math.max(0, gameState.shake - dt);
+    gameState.messageTimer = Math.max(0, gameState.messageTimer - dt);
+  }
+  function drawEffects() {
+    for (const cloud of gameState.dust) {
+      ctx.globalAlpha = clamp(cloud.life / cloud.maxLife, 0, 1) * 0.4;
+      ctx.fillStyle = "#d5ad6b"; ctx.beginPath(); ctx.arc(cloud.x, cloud.y, cloud.radius, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const clump of gameState.clumps) {
+      ctx.fillStyle = "#c59b56"; ctx.strokeStyle = "#e1c27b"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(clump.x, clump.y, clump.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(80, 55, 25, .6)";
+      ctx.fillRect(clump.x - 2, clump.y - 2, 2, 2); ctx.fillRect(clump.x + 2, clump.y + 1, 2, 2);
+    }
+    for (const particle of gameState.particles) {
+      ctx.globalAlpha = clamp(particle.life / particle.maxLife, 0, 1);
+      ctx.fillStyle = particle.color; ctx.beginPath(); ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
