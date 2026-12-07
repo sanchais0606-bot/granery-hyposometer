@@ -228,6 +228,33 @@
     updateDock(dt);
     if (player.hull <= 0 || (player.fuel <= 0 && player.water <= 0)) gameState.status = "GAMEOVER";
   }
+  function drawDock() {
+    const y = FLOOR_Y[0];
+    ctx.fillStyle = "#27343a"; ctx.fillRect(403, y - 4, 154, 25);
+    ctx.strokeStyle = "#bca36e"; ctx.lineWidth = 2; ctx.strokeRect(403, y - 4, 154, 25);
+    ctx.fillStyle = "#d4c396"; ctx.font = "8px 'DM Mono', monospace"; ctx.textAlign = "center";
+    ctx.fillText("REFILL / CALIBRATION DOCK", 480, y + 10);
+    ctx.fillStyle = "#5b7474"; ctx.fillRect(371, y - 48, 23, 45);
+    ctx.fillStyle = "#9caa9c"; ctx.fillRect(375, y - 54, 15, 8);
+    ctx.fillStyle = COLORS.cyan; ctx.fillRect(379, y - 45, 3, 32);
+    ctx.fillStyle = "#788a84"; ctx.fillRect(570, y - 43, 13, 40);
+    ctx.strokeStyle = "#a39779"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(576, y - 43); ctx.lineTo(576, y - 67); ctx.lineTo(593, y - 67); ctx.stroke();
+    ctx.fillStyle = "#dccb9e"; ctx.font = "7px 'DM Mono', monospace";
+    ctx.fillText("FUEL", 382, y - 59); ctx.fillText("DATA", 579, y - 52);
+  }
+  function updateDock(dt) {
+    const player = gameState.player;
+    if (player.tier !== 0 || player.x <= 398 || player.x >= 562) return;
+    player.fuel = Math.min(100, player.fuel + dt * 18);
+    player.water = Math.min(100, player.water + dt * 24);
+    player.hull = Math.min(100, player.hull + dt * 6);
+    player.pressure = Math.min(100, player.pressure + dt * 15);
+    if (Math.random() < dt * 5 && (player.fuel < 99 || player.water < 99)) {
+      burst(player.x + rand(-18, 18), FLOOR_Y[0] - 34, COLORS.cyan, 1, 26, 0.45, 2);
+    }
+    bankReadings();
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
