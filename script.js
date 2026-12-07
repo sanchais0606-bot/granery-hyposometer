@@ -662,6 +662,23 @@
       }
     }
   }
+  function purgeSteam() {
+    const player = gameState.player;
+    if (player.purgeCooldown > 0 || player.water < 15) return;
+    player.water -= 15;
+    player.purgeCooldown = 1.1;
+    gameState.purges += 1;
+    const cx = player.x;
+    const cy = FLOOR_Y[player.tier] - 17;
+    for (let i = gameState.clumps.length - 1; i >= 0; i -= 1) {
+      const clump = gameState.clumps[i];
+      if (clump.tier === player.tier && Math.hypot(clump.x - cx, clump.y - cy) < 118) gameState.clumps.splice(i, 1);
+    }
+    gameState.dust = gameState.dust.filter((cloud) => Math.hypot(cloud.x - cx, cloud.y - cy) > 140);
+    burst(cx, cy, "#d8f6f1", 34, 145, 0.8, 5);
+    screenShake(2);
+    tone(320, 0.2, "sawtooth", 0.12, 100);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
