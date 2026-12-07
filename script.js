@@ -255,6 +255,40 @@
     }
     bankReadings();
   }
+  function screenShake(power = 7) {
+    gameState.shake = Math.max(gameState.shake, 0.24);
+    gameState.shakePower = Math.max(gameState.shakePower, power);
+  }
+  function drawPlayer() {
+    const player = gameState.player;
+    const x = player.x;
+    const y = FLOOR_Y[player.tier] - 18;
+    const flicker = 0.7 + Math.sin(gameState.screenTime * 26) * 0.18 + Math.random() * 0.12;
+    ctx.save();
+    if (player.invulnerable > 0 && Math.floor(gameState.elapsed * 18) % 2 === 0) ctx.globalAlpha = 0.45;
+    ctx.fillStyle = "#161d20"; ctx.fillRect(x - 24, y + 8, 48, 9);
+    for (const wheelX of [-15, 15]) {
+      ctx.fillStyle = "#182024"; ctx.strokeStyle = "#9d8e69"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x + wheelX, y + 14, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(x + wheelX, y + 14); ctx.rotate(player.wheel);
+      ctx.strokeStyle = "#b2a57f"; ctx.lineWidth = 1;
+      for (let spoke = 0; spoke < 4; spoke += 1) {
+        ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(0, 5); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.fillStyle = "#977e50"; ctx.fillRect(x - 11, y - 9, 22, 20);
+    const boiler = ctx.createLinearGradient(x - 9, y - 14, x + 9, y - 3);
+    boiler.addColorStop(0, "#e0c17a"); boiler.addColorStop(0.48, "#806d48"); boiler.addColorStop(1, "#c2a15f");
+    ctx.fillStyle = boiler; ctx.beginPath(); ctx.ellipse(x, y - 5, 10, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ddc88e"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = "#dfd2a3"; ctx.fillRect(x - 6, y - 18, 12, 4);
+    ctx.fillStyle = "#d7d1b3"; ctx.fillRect(x - 2, y - 25, 4, 8);
+    ctx.fillStyle = `rgba(255, 111, 32, ${flicker})`;
+    ctx.beginPath(); ctx.ellipse(x, y + 8, 4, 5 + flicker * 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f4d45a"; ctx.beginPath(); ctx.ellipse(x, y + 9, 2, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
