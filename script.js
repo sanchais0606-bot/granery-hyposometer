@@ -339,6 +339,47 @@
     if (station.isHeating && !station.isBroken) drawThermometer(station);
   }
   const stationTarget = (altitude) => 100 - altitude * 0.04;
+  const actionHeld = () => isDown("Space", "KeyE");
+  const actionReleased = () => justReleased("Space", "KeyE");
+  function updateBoiling(dt) {
+    const player = gameState.player;
+    gameState.stations.forEach((item) => { item.isHeating = false; });
+    const station = stationNearPlayer();
+    player.isHeating = Boolean(actionHeld() && station && player.stun <= 0 && player.fuel > 0 && player.water > 0);
+    if (player.isHeating) {
+      gameState.lastStation = station;
+      station.isHeating = true;
+      station.currentTemp += dt * (14 + player.pressure * 0.045);
+      station.liquid = clamp((station.currentTemp - 22) / 80, 0, 1);
+      player.fuel = Math.max(0, player.fuel - dt * 4.3);
+      player.water = Math.max(0, player.water - dt * 1.35);
+      player.pressure = clamp(player.pressure + dt * 10, 0, 100);
+      if (Math.random() < dt * 20) burst(station.x + rand(-7, 7), FLOOR_Y[station.tier] - 51, "#e9f5ef", 1, 25, 0.7, 3);
+      if (Math.random() < dt * 2.4) tone(rand(180, 240), 0.09, "sine", 0.045, rand(230, 300));
+      if (station.currentTemp > station.targetTemp + 2) {
+        rupture(station);
+        player.isHeating = false;
+      }
+    } else {
+      if (gameState.lastStation) gameState.lastStation.isHeating = false;
+      if (actionReleased() && gameState.lastStation && station === gameState.lastStation && !gameState.lastStation.isBroken) {
+        const hotStation = gameState.lastStation;
+        if (!hotStation.isCalibrated && Math.abs(hotStation.currentTemp - hotStation.targetTemp) <= 1.5) calibrate(hotStation);
+        else if (!hotStation.isCalibrated) {
+          hotStation.currentTemp = Math.max(22, hotStation.currentTemp - 3);
+          say(hotStation.currentTemp < hotStation.targetTemp ? "TOO COLD — REHEAT AND RELEASE IN THE GREEN BAND" : "READING MISSED — STEADY THE BOILER");
+          tone(140, 0.12, "square", 0.08, 90);
+        }
+      }
+      gameState.stations.forEach((item) => {
+        if (!item.isHeating && !item.isCalibrated && !item.isBroken) {
+          item.currentTemp = Math.max(22, item.currentTemp - dt * 2);
+          item.liquid = clamp(item.liquid - dt * 0.02, 0, 1);
+        }
+      });
+    }
+    updateStationRepairs(dt);
+  }
 
   function render() { ctx.fillStyle = "#111a20"; ctx.fillRect(0, 0, W, H); }
 
